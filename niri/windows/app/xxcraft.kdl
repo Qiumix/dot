@@ -1,0 +1,5 @@
+window-rule {
+  match app-id="^ai.storyteller"
+  opacity 1.0
+  open-maximized true
+}

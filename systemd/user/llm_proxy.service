@@ -1,0 +1,101 @@
+# systemd unit for llm_proxy, running as **your own user**.
+#
+# This is a user unit: it runs with your identity, so it can read the database
+# and credentials you created with `llm_proxy import` under your home directory,
+# and there is nothing to chown and no `useradd` step.
+#
+# Install:
+#   cargo build --release --target x86_64-unknown-linux-musl
+#   install -Dm755 target/x86_64-unknown-linux-musl/release/llm_proxy ~/.local/bin/llm_proxy
+#   install -Dm644 contrib/llm_proxy.service ~/.config/systemd/user/llm_proxy.service
+#   systemctl --user daemon-reload
+#   systemctl --user enable --now llm_proxy
+#
+# Keep it running after you log out:
+#   loginctl enable-linger "$USER"
+#
+# Without lingering, systemd stops your user's services when your last session
+# ends — which for a gateway on a headless box means "it worked until I closed
+# the SSH session". `loginctl show-user "$USER" --property=Linger` shows the
+# current state.
+#
+# Logs: `journalctl --user -u llm_proxy -f`
+
+[Unit]
+Description=llm_proxy - OpenAI-compatible gateway for hosted coding assistants
+# No `Documentation=` line: it would point at a path the install steps do not
+# create, and a dead link in `systemctl status` is worse than none. The README in
+# the repository is the documentation.
+# Only start once there is a network: the first request would fail anyway, and
+# this keeps the startup log honest.
+After=network-online.target
+Wants=network-online.target
+# Restart rather than give up if the unit is started before the home directory
+# is ready (autofs, encrypted /home).
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+# No `User=`/`Group=`: a user unit already runs as the user who owns it. Setting
+# them here would require root and, worse, could point the service at a home
+# directory it cannot read.
+#
+# The defaults are used on purpose: `$XDG_CONFIG_HOME/llm_proxy/config.toml` for
+# configuration and `$XDG_DATA_HOME/llm_proxy/llm_proxy.sqlite3` for state, so the
+# CLI you run by hand and the service see the same files. Override with
+# `systemctl --user edit llm_proxy` if you keep the database elsewhere — and then
+# also update the two directory lists below.
+
+ExecStart=%h/.local/bin/llm_proxy serve
+
+# SIGTERM triggers the graceful shutdown path, the same one Ctrl-C uses.
+KillSignal=SIGTERM
+TimeoutStopSec=30
+Restart=on-failure
+RestartSec=5
+
+# ── Hardening ──
+#
+# The service needs exactly two things: its own data directory and the network.
+# Everything below is chosen so that is all it can reach.
+NoNewPrivileges=yes
+PrivateTmp=yes
+
+# `ProtectSystem=full` (not `strict`) is the correct level for this unit, and the
+# reason is worth spelling out because the wrong choice fails twice over:
+#
+#   - `strict` remounts **everything** read-only, `$HOME` included, and then needs
+#     `ReadWritePaths=` to carve an exception back out. But `ReadWritePaths=` does
+#     **not create** the directory — if it does not exist yet (first run!), the
+#     mount-namespace setup fails with `226/NAMESPACE` *before* `ExecStart`, so
+#     none of the binary's own diagnostics ever appear in the journal.
+#   - `full` makes `/usr`, `/boot` and `/etc` read-only and leaves `$HOME`
+#     writable, which is exactly this service's shape: the binary is static and
+#     the state lives under `$HOME`.
+#
+# So: `full`, and no `ReadWritePaths=`. If you move the state out of `$HOME` you
+# can tighten to `strict` and add `ReadWritePaths=<that directory>`, provided you
+# create it first.
+ProtectSystem=full
+
+# `ProtectHome=yes` is deliberately *not* set: the state directory is inside
+# `$HOME`, so hiding it would hide the database too.
+
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+
+# The binary is static, so a read-only, mostly empty filesystem view is fine.
+# `%h/.local/bin` is where the install step above puts it.
+# (Left as-is rather than `ProtectSystem=strict` + more exceptions: fewer moving
+# parts in a unit that people copy without reading.)
+
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target

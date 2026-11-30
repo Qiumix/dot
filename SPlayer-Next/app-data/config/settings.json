@@ -121,8 +121,8 @@
     "embedCover": true,
     "embedMeta": true,
     "embedLyric": true,
-    "writeLrc": false,
-    "saveTtml": false,
+    "writeLrc": true,
+    "saveTtml": true,
     "lyricFileFormat": "enhanced-lrc"
   },
   "streaming": {
@@ -195,7 +195,11 @@
   },
   "plugins": {
     "permissions": {},
-    "enabled": {},
+    "enabled": {
+      "winddrift.asus-keyboard-light": true,
+      "1412.am-ttml-fetch": true,
+      "chksz.splayer-source": true
+    },
     "priority": {
       "musicUrl": []
     },

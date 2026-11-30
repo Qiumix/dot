@@ -37,7 +37,7 @@ mgr.prepend_keymap = [
   # ════════════════════════════════════════════════════════════
   #  m: misc / external tool
   # ════════════════════════════════════════════════════════════
-  { on = ["m", "t"], run = "shell --block 'tokei; read'", desc = "tokei" },
+  { on = ["m", "T"], run = "shell --block 'tokei; read'", desc = "tokei" },
 
   { on = ["m", "f"], run = "plugin fd", desc = "Search files fd" },
   # { on = ["m", "F"], run = "plugin fd --args '--no-ignore'", desc = "Search files fd(no ignore)" },
@@ -57,12 +57,12 @@ mgr.prepend_keymap = [
   { on = ["m", "v"], run = "plugin gridview", desc = "Grid view" },
   { on = ["m", "x"], run = "shell 'xdg-open %s'", desc = "Open with system app" },
 
-  { on = ["m", "T", "c"], run = "plugin toggle-pane max-current", desc = "Maximize or restore the current pane" },
-  { on = ["m", "T", "C"], run = "plugin toggle-pane min-current", desc = "Show or hide the current pane" },
-  { on = ["m", "T", "p"], run = "plugin toggle-pane max-preview", desc = "Maximize or restore the preview pane" },
-  { on = ["m", "T", "P"], run = "plugin toggle-pane min-preview", desc = "Show or hide the preview pane" },
-  { on = ["m", "T", "r"], run = "plugin toggle-pane max-parent", desc = "Maximize or restore the parent pane" },
-  { on = ["m", "T", "R"], run = "plugin toggle-pane min-parent", desc = "Show or hide the parent pane" },
+  { on = ["m", "t", "c"], run = "plugin toggle-pane max-current", desc = "Maximize or restore the current pane" },
+  { on = ["m", "t", "C"], run = "plugin toggle-pane min-current", desc = "Show or hide the current pane" },
+  { on = ["m", "t", "p"], run = "plugin toggle-pane max-preview", desc = "Maximize or restore the preview pane" },
+  { on = ["m", "t", "P"], run = "plugin toggle-pane min-preview", desc = "Show or hide the preview pane" },
+  { on = ["m", "t", "r"], run = "plugin toggle-pane max-parent", desc = "Maximize or restore the parent pane" },
+  { on = ["m", "t", "R"], run = "plugin toggle-pane min-parent", desc = "Show or hide the parent pane" },
 
   { on = ["m", "c", "j"], run = "plugin convert -- --extension='jpg'", desc = "Convert selected files to JPG" },
   { on = ["m", "c", "p"], run = "plugin convert -- --extension='png'", desc = "Convert selected files to PNG" },

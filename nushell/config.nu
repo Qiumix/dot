@@ -192,3 +192,5 @@ alias yay = paru
 #   universal variables, so Nushell keeps its default color_config.
 # * `null`: fish's `&>/dev/null &` silences *and* backgrounds; Nushell has no
 #   `&` background operator, so the abbreviation only redirects.
+
+use '/home/qiumix/.config/broot/launcher/nushell/br' *

@@ -1,7 +1,6 @@
 require("starship"):setup()
 require("full-border"):setup()
 require("sduf"):setup()
-require("duckdb"):setup()
 
 require("zoxide"):setup({ update_db = true })
 require("git"):setup({ order = 1500 })
